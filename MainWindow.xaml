@@ -1,0 +1,302 @@
+﻿<Window x:Class="CarServiceARM.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:CarServiceARM"
+        mc:Ignorable="d"
+        Title="АРМ Автосервис &amp; Склад" Height="700" Width="1150"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource WindowBgBrush}">
+
+    <Window.Resources>
+        <local:StockToColorConverter x:Key="StockColorConverter"/>
+
+        <SolidColorBrush x:Key="WindowBgBrush" Color="#F4F6F7"/>
+        <SolidColorBrush x:Key="CardBgBrush" Color="White"/>
+        <SolidColorBrush x:Key="MainTextBrush" Color="#2C3E50"/>
+        <SolidColorBrush x:Key="GridBgBrush" Color="White"/>
+        <SolidColorBrush x:Key="GridRowBgBrush" Color="White"/>
+        <SolidColorBrush x:Key="GridTextBrush" Color="Black"/>
+
+        <Style x:Key="SidebarButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#BDC3C7"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#34495E"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="Background" Value="{DynamicResource GridBgBrush}"/>
+            <Setter Property="RowBackground" Value="{DynamicResource GridRowBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource GridTextBrush}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <Grid Background="#2C3E50">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Border Background="#1C2833" Padding="20,25">
+                <StackPanel>
+                    <TextBlock Text="🔧 АРМ СТО" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Управление автосервисом" FontSize="11" Foreground="#7F8C8D" HorizontalAlignment="Center" Margin="0,2,0,15"/>
+                    <Separator Background="#34495E" Margin="0,0,0,15"/>
+                    <TextBlock x:Name="TxtUserLogin" Text="Имя_Пользователя" FontSize="15" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TxtUserRole" Text="Администратор" FontSize="12" Foreground="#5DADE2" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Grid.Row="1" Margin="0,15">
+                <Button Content="📋  Заказы" Style="{StaticResource SidebarButton}" Click="Menu_Click" Tag="Orders"/>
+                <Button Content="📦  Склад запчастей" Style="{StaticResource SidebarButton}" Click="Menu_Click" Tag="Parts"/>
+                <Button Content="👥  База клиентов" Style="{StaticResource SidebarButton}" Click="Menu_Click" Tag="Clients"/>
+                <Button Content="📊  Отчеты системы" Style="{StaticResource SidebarButton}" Click="Menu_Click" Tag="Reports"/>
+
+                <TextBlock x:Name="lblAdminHeader" Text="УПРАВЛЕНИЕ" FontSize="11" FontWeight="Bold" Foreground="#7F8C8D" Margin="20,25,0,5"/>
+                <Button x:Name="btnMenuAdmin" Content="⚙️  Персонал" Style="{StaticResource SidebarButton}" Click="Menu_Click" Tag="Admin"/>
+                <Button Content="🛠  Настройки" Style="{StaticResource SidebarButton}" Click="Menu_Click" Tag="Settings"/>
+            </StackPanel>
+
+            <Button Grid.Row="2" Content="🚪 Выйти из системы" Background="#34495E" Foreground="White" BorderThickness="0" Padding="12" Margin="15" Cursor="Hand" Click="Logout_Click">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="4"/>
+                    </Style>
+                </Button.Resources>
+            </Button>
+        </Grid>
+
+        <Border Grid.Column="1" Background="{DynamicResource WindowBgBrush}" Padding="20">
+            <Grid>
+                <Grid x:Name="PanelOrders">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Background="{DynamicResource CardBgBrush}" CornerRadius="6" Padding="15" Margin="0,0,0,15">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="➕ Оформить заказ" Click="AddOrder_Click" Background="#2980B9" Foreground="White" Padding="15,8" BorderThickness="0" Margin="0,0,10,0"/>
+                            <Button x:Name="btnDeleteOrder" Content="❌ Удалить заказ" Click="DeleteOrder_Click" Background="#C0392B" Foreground="White" Padding="15,8" BorderThickness="0" Margin="0,0,10,0"/>
+                            <Button Content="🔄 Обновить" Click="RefreshOrders_Click" Background="#7F8C8D" Foreground="White" Padding="15,8" BorderThickness="0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid x:Name="dgOrders" Grid.Row="1">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Статус: В работе" Click="SetStatusInWork_Click"/>
+                                <MenuItem Header="Статус: Выполнен" Click="SetStatusCompleted_Click"/>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Клиент" Binding="{Binding Client.FullName}" Width="200"/>
+                            <DataGridTextColumn Header="Автомобиль" Binding="{Binding Client.CarInfo}" Width="150"/>
+                            <DataGridTextColumn Header="Описание работ" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="Сумма" Binding="{Binding TotalPrice, StringFormat={}{0:F2} руб.}" Width="120"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="100"/>
+                            <DataGridTextColumn Header="Дата изменения" Binding="{Binding DateCreated, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+
+                <Grid x:Name="PanelParts" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Background="{DynamicResource CardBgBrush}" CornerRadius="6" Padding="15" Margin="0,0,0,15">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="➕ Добавить запчасть" Click="AddPart_Click" Background="#2980B9" Foreground="White" Padding="15,8" BorderThickness="0" Margin="0,0,10,0"/>
+                            <Button Content="🔄 Обновить склад" Click="RefreshParts_Click" Background="#7F8C8D" Foreground="White" Padding="15,8" BorderThickness="0"/>
+                        </StackPanel>
+                    </Border>
+                    <DataGrid x:Name="dgParts" Grid.Row="1">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Код" Binding="{Binding Id}" Width="60"/>
+                            <DataGridTextColumn Header="Наименование" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Стоимость" Binding="{Binding Price, StringFormat={}{0:F2} руб.}" Width="150"/>
+                            <DataGridTextColumn Header="Доступно на складе" Binding="{Binding Quantity}" Width="160">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="Background">
+                                            <Setter.Value>
+                                                <MultiBinding Converter="{StaticResource StockColorConverter}">
+                                                    <Binding Path="Quantity"/>
+                                                    <Binding ElementName="TxtStockLimit" Path="Text"/>
+                                                </MultiBinding>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+
+                <Grid x:Name="PanelClients" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Background="{DynamicResource CardBgBrush}" CornerRadius="6" Padding="15" Margin="0,0,0,15">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🔍 Поиск:" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="Bold" Foreground="{DynamicResource MainTextBrush}"/>
+                                <TextBox x:Name="TxtSearchClient" Width="250" Padding="5" VerticalAlignment="Center" TextChanged="TxtSearchClient_TextChanged"/>
+                                <Button Content="🔄 Сброс" Click="RefreshClients_Click" Background="#7F8C8D" Foreground="White" Padding="10,5" BorderThickness="0" Margin="10,0,0,0"/>
+                            </StackPanel>
+                            <Button x:Name="btnDeleteClient" Grid.Column="1" Content="❌ Удалить клиента" Click="DeleteClient_Click" Background="#C0392B" Foreground="White" Padding="15,8" BorderThickness="0"/>
+                        </Grid>
+                    </Border>
+                    <DataGrid x:Name="dgClients" Grid.Row="1">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="ФИО Клиента" Binding="{Binding FullName}" Width="250"/>
+                            <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="150"/>
+                            <DataGridTextColumn Header="Автомобиль" Binding="{Binding CarInfo}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+
+                <Grid x:Name="PanelReports" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Background="{DynamicResource CardBgBrush}" CornerRadius="6" Padding="15" Margin="0,0,0,15">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Период с:" VerticalAlignment="Center" Foreground="{DynamicResource MainTextBrush}" FontWeight="SemiBold" Margin="0,0,5,0"/>
+                                <DatePicker x:Name="DpStart" Width="120" Height="25"/>
+
+                                <TextBlock Text="по:" VerticalAlignment="Center" Foreground="{DynamicResource MainTextBrush}" FontWeight="SemiBold" Margin="15,0,5,0"/>
+                                <DatePicker x:Name="DpEnd" Width="120" Height="25"/>
+
+                                <Button Content="🔍 Сформировать" Click="BuildReport_Click" Background="#2980B9" Foreground="White" Padding="15,5" BorderThickness="0" Margin="15,0,0,0" FontWeight="SemiBold" Cursor="Hand"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="1" x:Name="BtnSaveCsv" Content="📥 Сохранить в Excel (.csv)" Click="ExportToExcel_Click" Background="#27AE60" Foreground="White" Padding="15,7" BorderThickness="0" FontWeight="Bold" Cursor="Hand" IsEnabled="False"/>
+                        </Grid>
+                    </Border>
+
+                    <DataGrid x:Name="dgReportOrders" Grid.Row="1">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№ Заказа" Binding="{Binding Id}" Width="70"/>
+                            <DataGridTextColumn Header="Дата Выполнения" Binding="{Binding DateCompleted, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="140"/>
+                            <DataGridTextColumn Header="Клиент" Binding="{Binding Client.FullName}" Width="180"/>
+                            <DataGridTextColumn Header="Автомобиль" Binding="{Binding Client.CarInfo}" Width="150"/>
+                            <DataGridTextColumn Header="Выполненные работы" Binding="{Binding Description}" Width="*"/>
+                            <DataGridTextColumn Header="Сумма" Binding="{Binding TotalPrice, StringFormat={}{0:F2} руб.}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Row="2" Background="{DynamicResource CardBgBrush}" CornerRadius="6" Padding="15" Margin="0,15,0,0">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <TextBlock Text="ИТОГО ВЫРУЧКА ЗА ПЕРИОД: " FontSize="14" FontWeight="Bold" Foreground="{DynamicResource MainTextBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtTotalRevenue" Text="0.00 руб." FontSize="16" FontWeight="Black" Foreground="#27AE60" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Grid x:Name="PanelAdmin" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Background="{DynamicResource CardBgBrush}" CornerRadius="6" Padding="15" Margin="0,0,0,15">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="➕ Добавить сотрудника" Click="AddUser_Click" Background="#2980B9" Foreground="White" Padding="15,8" BorderThickness="0" Margin="0,0,10,0"/>
+                            <Button Content="❌ Удалить" Click="DeleteUser_Click" Background="#C0392B" Foreground="White" Padding="15,8" BorderThickness="0"/>
+                        </StackPanel>
+                    </Border>
+                    <DataGrid x:Name="dgUsers" Grid.Row="1">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
+                            <DataGridTextColumn Header="Логин" Binding="{Binding Login}" Width="250"/>
+                            <DataGridTextColumn Header="Роль доступа" Binding="{Binding Role}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+
+                <Grid x:Name="PanelSettings" Visibility="Collapsed">
+                    <Border Background="{DynamicResource CardBgBrush}" CornerRadius="6" Padding="20">
+                        <TabControl Background="Transparent" BorderThickness="0">
+                            <TabItem Header="Оформление">
+                                <StackPanel>
+                                    <TextBlock Text="Тема оформления:" FontWeight="Bold" Margin="10,20,0,10" Foreground="{DynamicResource MainTextBrush}"/>
+                                    <ComboBox x:Name="CmbTheme" Width="200" HorizontalAlignment="Left" SelectionChanged="CmbTheme_SelectionChanged" Padding="5" Margin="10,0,0,0">
+                                        <ComboBoxItem Content="Светлая" IsSelected="True"/>
+                                        <ComboBoxItem Content="Тёмная"/>
+                                    </ComboBox>
+                                    <CheckBox x:Name="ChkNotify" Content="Показывать всплывающие уведомления" IsChecked="True" Margin="10,20,0,0" Foreground="{DynamicResource MainTextBrush}"/>
+                                </StackPanel>
+                            </TabItem>
+                            <TabItem Header="Склад">
+                                <StackPanel>
+                                    <TextBlock Text="Управление остатками:" FontWeight="Bold" Margin="10,20,0,10" Foreground="{DynamicResource MainTextBrush}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
+                                        <TextBlock Text="Предупреждать, если запчастей меньше:" VerticalAlignment="Center" Foreground="{DynamicResource MainTextBrush}"/>
+                                        <TextBox x:Name="TxtStockLimit" Text="5" Width="50" Margin="10,0,0,0" Padding="4" HorizontalContentAlignment="Center" TextChanged="TxtStockLimit_TextChanged"/>
+                                        <TextBlock Text="шт." VerticalAlignment="Center" Margin="5,0,0,0" Foreground="{DynamicResource MainTextBrush}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </TabItem>
+                        </TabControl>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <StatusBar Grid.Row="1" Grid.ColumnSpan="2" Background="#1C2833" Foreground="#7F8C8D" Padding="15,0">
+            <StatusBarItem HorizontalAlignment="Center" Height="30" VerticalAlignment="Bottom">
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock Text="2026 © АРМ Автосервис" FontSize="11"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
